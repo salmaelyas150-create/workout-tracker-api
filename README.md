@@ -1,6 +1,6 @@
-Workout Tracker API
+ Workout Tracker API
 
-Project Description
+ Project Description
 
 The Workout Tracker API is a Flask backend application that allows users to register, log in and manage their personal workout records.
 
@@ -18,6 +18,7 @@ The API uses JWT authentication to protect private routes and SQLite to store us
 - Delete workout records.
 - User access protection so users cannot access other users' workouts.
 - Database migrations using Flask-Migrate.
+- Pagination when viewing workout records.
 
  Technologies Used
 
@@ -29,10 +30,8 @@ The API uses JWT authentication to protect private routes and SQLite to store us
 - Flask-Bcrypt
 - Flask-JWT-Extended
 - SQLAlchemy-Serializer
-
  Project Structure
 
-```text
 workout-tracker-api/
 │
 ├── app.py
@@ -41,10 +40,8 @@ workout-tracker-api/
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-├── migrations/
-├── instance/
-└── venv/
-```
+└── migrations/
+
 
  Installation
 
@@ -60,8 +57,7 @@ cd workout-tracker-api
 ```bash
 python3 -m venv venv
 ```
-
- 3. Activate the virtual environment
+3. Activate the virtual environment
 
 ```bash
 source venv/bin/activate
@@ -72,6 +68,16 @@ source venv/bin/activate
 ```bash
 pip install -r requirements.txt
 ```
+
+ Environment Setup
+
+Create a `.env` file in the project folder and add your own secret key:
+
+```text
+JWT_SECRET_KEY=your-own-long-random-secret
+```
+
+Do not upload your `.env` file to GitHub.
 
  Database Setup
 
@@ -87,7 +93,7 @@ To add sample users and workouts, run:
 python seed.py
 ```
 
-Note: The seed script resets the existing sample users and workouts. Use it only when you want to recreate the sample data.
+**Note:** The seed script resets the existing sample users and workouts. Use it only when you want to recreate the sample data.
 
  Running the Application
 
@@ -103,11 +109,58 @@ The application runs at:
 http://127.0.0.1:5000
 ```
 
- API Endpoints
+API Endpoints
 
- Authentication
+Authentication
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/signup` | Register a new user |
 | POST | `/login` | Log in and receive an access token |
+| GET | `/me` | View the logged-in user's details |
+
+ Workout Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/workouts` | View all personal workouts |
+| POST | `/workouts` | Create a new workout |
+| GET | `/workouts/<id>` | View a single workout |
+| PATCH | `/workouts/<id>` | Update a workout |
+| DELETE | `/workouts/<id>` | Delete a workout |
+
+ Authentication
+
+Protected endpoints require a JWT access token.
+
+After logging in through `/login`, copy the access token returned by the API.
+
+Include the token in the Authorization header:
+
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+Users can only access and manage their own workout records.
+
+Pagination
+
+The `GET /workouts` endpoint supports pagination.
+
+
+- `page`: The page number.
+- `per_page`: The number of workouts displayed per page.
+
+The API returns workout records belonging to the authenticated user.
+
+ Security
+
+- Passwords are hashed using Flask-Bcrypt.
+- JWT authentication protects private endpoints.
+- Users cannot access or modify workouts belonging to other users.
+- Secret keys are stored in environment variables.
+
+Author
+
+Workout Tracker API - Flask Backend Project.
+
